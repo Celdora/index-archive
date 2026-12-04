@@ -1,0 +1,31 @@
+name: Daily index archive
+on:
+  schedule:
+    - cron: "17 0 * * *"   # 00:17 UTC, after the 00:00 UTC close
+  workflow_dispatch:
+    inputs:
+      check:
+        description: "Test only: print the last three closes and save nothing"
+        type: boolean
+        default: false
+permissions:
+  contents: write
+concurrency: archive
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Record prices and recalculate
+        run: python3 scripts/archive.py ${{ inputs.check && '--check' || '' }}
+      - name: Save
+        if: ${{ !inputs.check }}
+        run: |
+          git config user.name "celdora-archive"
+          git config user.email "hello@celdora.finance"
+          git add data
+          git diff --cached --quiet && echo "nothing new" || (git commit -m "Daily close $(date -u +%F)" && git push)
