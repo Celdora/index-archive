@@ -26,18 +26,19 @@ FEEDS = [
     ("xau_usd",   "0x214eD9Da11D2fbe465a6fc601a91E62EbEc1a0D6", 86400),
 ]
 # Two independent endpoints must agree on every price recorded. They are tried
-# in this order until two have answered; free public endpoints often refuse
-# requests from shared build machines, so the list is longer than two.
+# in this order until two have answered. Free public endpoints often refuse
+# requests from shared build machines, so the list is longer than two; the
+# order follows what has answered from GitHub's machines (reviewed 2026-12-05).
 RPCS = [u for u in os.environ.get("ETH_RPCS", "").split(",") if u] or [
     "https://ethereum-rpc.publicnode.com",
-    "https://eth.drpc.org",
-    "https://eth.llamarpc.com",
-    "https://1rpc.io/eth",
-    "https://eth.api.onfinality.io/public",
     "https://gateway.tenderly.co/public/mainnet",
     "https://eth.merkle.io",
     "https://rpc.mevblocker.io",
     "https://rpc.flashbots.net",
+    "https://eth.api.onfinality.io/public",
+    "https://eth.drpc.org",
+    "https://1rpc.io/eth",
+    "https://eth.llamarpc.com",
 ]
 PAUSE = 0.12                 # seconds between requests, to stay under burst limits
 BACKOFF = [3, 8, 20]         # seconds to wait after a refused or failed request
