@@ -10,7 +10,7 @@ Usage: python3 scripts/archive.py            # fetch missing days, recalculate
        python3 scripts/archive.py --offline  # recalculate from data/prices.csv
        python3 scripts/archive.py --check    # print the last three closes, write nothing
 """
-import csv, json, os, sys, time, urllib.request
+import csv, json, os, sys, time, urllib.error, urllib.parse, urllib.request
 from datetime import datetime, timedelta, timezone
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -25,13 +25,22 @@ FEEDS = [
     ("btc_usd",   "0xF4030086522a5bEEa4988F8cA5B36dbC97BeE88c", 3600),
     ("xau_usd",   "0x214eD9Da11D2fbe465a6fc601a91E62EbEc1a0D6", 86400),
 ]
-# Two independent public endpoints must agree on every price recorded.
+# Two independent endpoints must agree on every price recorded. They are tried
+# in this order until two have answered; free public endpoints often refuse
+# requests from shared build machines, so the list is longer than two.
 RPCS = [u for u in os.environ.get("ETH_RPCS", "").split(",") if u] or [
     "https://ethereum-rpc.publicnode.com",
     "https://eth.drpc.org",
     "https://eth.llamarpc.com",
     "https://1rpc.io/eth",
+    "https://eth.api.onfinality.io/public",
+    "https://gateway.tenderly.co/public/mainnet",
+    "https://eth.merkle.io",
+    "https://rpc.mevblocker.io",
+    "https://rpc.flashbots.net",
 ]
+PAUSE = 0.12                 # seconds between requests, to stay under burst limits
+BACKOFF = [3, 8, 20]         # seconds to wait after a refused or failed request
 # index: (target weights btc, gold, usd; trim level for the bitcoin share)
 INDEXES = {
     "steady": ((0.15, 0.45, 0.40), 0.25),
@@ -45,13 +54,17 @@ MASK64 = (1 << 64) - 1
 class Rpc:
     def __init__(self, url):
         self.url = url
+        # only the host is ever printed: a keyed endpoint carries its key in the path
+        self.name = urllib.parse.urlsplit(url).hostname or "endpoint"
 
     def call(self, to, data):
         body = json.dumps({"jsonrpc": "2.0", "id": 1, "method": "eth_call",
                            "params": [{"to": to, "data": data}, "latest"]}).encode()
         last = None
-        for attempt in range(3):
+        for wait in BACKOFF + [None]:
+            retry_after = 0
             try:
+                time.sleep(PAUSE)
                 req = urllib.request.Request(self.url, body, {"content-type": "application/json",
                                                               "user-agent": "celdora-index-archive"})
                 with urllib.request.urlopen(req, timeout=20) as r:
@@ -63,10 +76,17 @@ class Rpc:
                     raise LookupError("reverted")
             except LookupError:
                 raise
+            except urllib.error.HTTPError as e:  # 429 = asked to slow down
+                last = f"HTTP {e.code}"
+                try:
+                    retry_after = min(int(e.headers.get("Retry-After", 0)), 60)
+                except (TypeError, ValueError):
+                    pass
             except Exception as e:  # network trouble: retry
-                last = e
-            time.sleep(1 + attempt)
-        raise RuntimeError(f"{self.url}: {last}")
+                last = type(e).__name__
+            if wait is not None:
+                time.sleep(max(wait, retry_after))
+        raise RuntimeError(f"{self.name}: {last}")
 
     def latest(self, feed):
         return decode(self.call(feed, "0xfeaf968c"))
@@ -120,18 +140,21 @@ def fetch(dates):
     for url in RPCS:
         if len(results) == 2:
             break
+        rpc, got = Rpc(url), {}
         try:
-            rpc, got = Rpc(url), {}
             for key, addr, hb in FEEDS:
                 dec = rpc.decimals(addr)
                 rounds = closes_at_or_before(rpc, addr, list(targets))
                 for ts, r in rounds.items():
                     got.setdefault(ts, {})[key] = (r["answer"] / 10 ** dec, r["updated"], r["round"])
-            results.append((url, got))
+            results.append((rpc.name, got))
         except Exception as e:
-            errors.append(f"{url}: {e}")
+            errors.append(str(e))
+    if errors:
+        print("endpoints that did not answer:", " | ".join(errors))
     if len(results) < 2:
-        sys.exit("Need two working endpoints. " + " | ".join(errors))
+        sys.exit("Need two working endpoints; nothing written.")
+    print("prices read from:", " and ".join(name for name, _ in results))
     (ua, a), (ub, b) = results
     rows = {}
     for ts, day in sorted(targets.items()):
