@@ -2,6 +2,7 @@ name: Daily index archive
 on:
   schedule:
     - cron: "17 0 * * *"   # 00:17 UTC, after the 00:00 UTC close
+    - cron: "17 6 * * *"   # 06:17 UTC, retry; saves nothing if the first run worked    
   workflow_dispatch:
     inputs:
       check:
