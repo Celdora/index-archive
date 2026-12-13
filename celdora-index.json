@@ -1,0 +1,74 @@
+{
+  "name": "Celdora indexes",
+  "publisher": "Celdora",
+  "spec_version": "1.0",
+  "methodology_version": "1.5",
+  "methodology": "https://celdora.finance/methodology",
+  "archive": "https://github.com/Celdora/index-archive",
+  "base": { "level": 100, "date": "2026-12-05", "close": "00:00 UTC" },
+  "indexes": {
+    "steady": {
+      "targets": { "bitcoin": 0.15, "gold": 0.45, "dollars": 0.40 },
+      "trim_above": { "bitcoin": 0.25 }
+    },
+    "growth": {
+      "targets": { "bitcoin": 0.35, "gold": 0.34, "dollars": 0.31 },
+      "trim_above": { "bitcoin": 0.50 }
+    }
+  },
+  "rebalancing": {
+    "yearly_reset": "January 1, 00:00 UTC close",
+    "trim": "if the bitcoin share closes above trim_above, weights return to targets at the next daily close",
+    "other_triggers": "none"
+  },
+  "calculation": {
+    "close": "00:00 UTC daily",
+    "price_rule": "each feed's last update at or before the close",
+    "trade_cost": 0.003
+  },
+  "execution": {
+    "route": "batch auction or private transaction, never the public mempool",
+    "max_slippage": 0.005,
+    "spread": "up to 5 days after a trigger, at least 3 parts, varied times"
+  },
+  "chains": [
+    {
+      "chain": "ethereum",
+      "chain_id": 1,
+      "status": "reference",
+      "tokens": {
+        "bitcoin": {
+          "symbol": "cbBTC", "issuer": "Coinbase", "decimals": 8,
+          "address": "0xcbB7C0000aB88B473b1f5aFd9ef808440eed33Bf",
+          "source": "https://www.coinbase.com/cbbtc"
+        },
+        "gold": {
+          "symbol": "PAXG", "issuer": "Paxos", "decimals": 18,
+          "address": "0x45804880De22913dAFE09f4980848ECE6EcbAf78",
+          "source": "https://github.com/paxosglobal/paxos-gold-contract"
+        },
+        "dollars": {
+          "symbol": "USDC", "issuer": "Circle", "decimals": 6,
+          "address": "0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48",
+          "source": "https://developers.circle.com/stablecoins/usdc-contract-addresses"
+        }
+      },
+      "price_feeds": {
+        "cbbtc_usd": "0x2665701293fCbEB223D11A08D826563EDcCE423A",
+        "paxg_usd": "0x9944D86CEB9160aF5C5feB251FD671923323f8C3",
+        "usdc_usd": "0x8fFfFfd4AfB6115b954Bd326cbe7B4BA576818f6"
+      }
+    }
+  ],
+  "daily_data": {
+    "steady": "https://raw.githubusercontent.com/Celdora/index-archive/main/data/steady.csv",
+    "growth": "https://raw.githubusercontent.com/Celdora/index-archive/main/data/growth.csv",
+    "prices": "https://raw.githubusercontent.com/Celdora/index-archive/main/data/prices.csv"
+  },
+  "notes": [
+    "If this file and the methodology disagree, the methodology governs.",
+    "Check each token address against its issuer's source page before use.",
+    "Token failure rules are in methodology section 5 and are not automated here.",
+    "Research, not advice. Celdora holds no customer funds and has no token."
+  ]
+}
