@@ -2,7 +2,7 @@
   "name": "Celdora indexes",
   "publisher": "Celdora",
   "spec_version": "1.0",
-  "methodology_version": "1.5",
+  "methodology_version": "1.6",
   "methodology": "https://celdora.finance/methodology",
   "archive": "https://github.com/Celdora/index-archive",
   "base": { "level": 100, "date": "2026-12-05", "close": "00:00 UTC" },
