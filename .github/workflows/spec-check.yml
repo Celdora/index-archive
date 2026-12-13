@@ -1,0 +1,26 @@
+name: Spec check
+on:
+  push:
+    paths:
+      - celdora-index.json
+      - scripts/archive.py
+      - tests/**
+      - .github/workflows/spec-check.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Archive tests
+        run: python3 tests/test_archive.py
+      - name: Spec matches the archive script
+        run: python3 tests/test_spec.py
+      - name: Spec matches Ethereum (decimals and symbol, two endpoints)
+        run: python3 tests/test_spec.py --online
