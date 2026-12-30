@@ -10,6 +10,7 @@ Every day after the 00:00 UTC close, an automated job reads the Chainlink price 
 | `data/steady.csv` | Celdora Steady: index level, weights, and any reset or trim |
 | `data/growth.csv` | Celdora Growth: the same |
 | `data/checks.csv` | The section 5 comparisons (token against what it tracks), for information |
+| `resets/` | For each yearly reset of Celdora's two public wallets: the plan, every order, and the result |
 
 Both indexes start at 100 at the 00:00 UTC close on December 5, 2026.
 
