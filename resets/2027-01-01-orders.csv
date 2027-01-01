@@ -1,0 +1,13 @@
+wallet,token_sold,token_bought,part,attempt,placed_utc,expiry_utc,amount_sold,slippage_setting,quote_before_costs,quoted_to_receive_derived,minimum_to_receive,order_id,result,filled_utc,amount_received,transaction
+Steady,USDC,cbBTC,1,1,,,1.520387,,,,,,,,,
+Steady,USDC,cbBTC,2,1,,,1.520387,,,,,,,,,
+Steady,USDC,cbBTC,3,1,,,1.520389,,,,,,,,,
+Steady,USDC,PAXG,1,1,,,1.373345,,,,,,,,,
+Steady,USDC,PAXG,2,1,,,1.373345,,,,,,,,,
+Steady,USDC,PAXG,3,1,,,1.373347,,,,,,,,,
+Growth,USDC,cbBTC,1,1,,,2.762890,,,,,,,,,
+Growth,USDC,cbBTC,2,1,,,2.762890,,,,,,,,,
+Growth,USDC,cbBTC,3,1,,,2.762890,,,,,,,,,
+Growth,USDC,PAXG,1,1,,,0.269897,,,,,,,,,
+Growth,USDC,PAXG,2,1,,,0.269897,,,,,,,,,
+Growth,USDC,PAXG,3,1,,,0.269899,,,,,,,,,
